@@ -1,202 +1,144 @@
-# TKOB QR Order System
+# TKQR-in · QR Ordering System
 
-> This project is complete and no longer actively maintained.
-> 
-Enterprise-grade, multi-tenant QR ordering platform for restaurants — real-time, role-based, production-deployed.
+TKQR-in is a multi-tenant restaurant ordering platform. Guests scan the QR code at their table to browse the menu, customize items, and place an order from their phone. Restaurant owners manage menus, tables, and staff. Waiters and kitchen staff use separate workspaces to track requests and update order status.
 
-**Live:** [Customer App](https://tkob-qr-order-system-web-customer.vercel.app) · [Admin Dashboard](https://tkob-qrorder-system.vercel.app) · [API](https://tkob.nphoang.me)
+[Hosted customer app](https://tkob-qr-order-system-web-customer.vercel.app/) · [Hosted restaurant app](https://tkob-qrorder-system.vercel.app/) · [Documentation](docs/README.md) · [User guide](docs/common/USER_GUIDE.md)
 
-![CI/CD](https://img.shields.io/github/actions/workflow/status/tkob-team/TKOB_QROrderSystem/deploy.yml?branch=main&label=CI%2FCD) ![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?logo=node.js&logoColor=white) ![pnpm](https://img.shields.io/badge/pnpm-10.23.0-F69220?logo=pnpm&logoColor=white) ![Docker](https://img.shields.io/badge/docker-required-2496ED?logo=docker&logoColor=white)
+TKQR-in is a completed course project. An active table QR code is required to start a live ordering session. The local mock preview below uses a sample table.
 
-## Table of Contents
+## Preview
 
-- [TKOB QR Order System](#tkob-qr-order-system)
-  - [Table of Contents](#table-of-contents)
-  - [Overview](#overview)
-  - [Architecture](#architecture)
-    - [Monorepo Layout](#monorepo-layout)
-    - [Tech Stack](#tech-stack)
-    - [Data Flow](#data-flow)
-    - [Deployment](#deployment)
-  - [Prerequisites](#prerequisites)
-  - [Quick Start](#quick-start)
-  - [Environment Variables](#environment-variables)
-  - [Project Structure](#project-structure)
-  - [Capabilities by Role](#capabilities-by-role)
-  - [CI/CD](#cicd)
-  - [Security](#security)
-  - [Documentation](#documentation)
-  - [Contributing](#contributing)
-  - [License](#license)
+<p align="center">
+  <img src="docs/images/customer-menu.jpg" alt="Mobile customer menu with sample dishes and prices" width="250">
+  <img src="docs/images/tenant-dashboard.jpg" alt="Restaurant dashboard with sample orders and revenue" width="570">
+</p>
 
-## Overview
+Screenshots are from locally running frontends with mock data.
 
-TKOB QR Order System is a monorepo platform for QR-based dine-in ordering across customer, staff, kitchen, and tenant-admin workflows. It is technically interesting because tenant boundaries are enforced through tenant-scoped data access and role-aware API surfaces across the stack. The runtime architecture combines REST operations with WebSocket-driven order state updates, enabling near real-time coordination between front-of-house and kitchen interfaces. A shared OpenAPI contract is used to generate frontend clients, keeping API integration consistent across both web applications. The result is a production-oriented system that balances operational scope, platform reuse, and clear separation of responsibilities.
+## Features
 
-## Architecture
-
-### Monorepo Layout
-
-- API: `source/apps/api` (NestJS backend)
-- Web Tenant: `source/apps/web-tenant` (owner/admin, staff, kitchen dashboard)
-- Web Customer: `source/apps/web-customer` (customer ordering app)
-- Shared UI Package: `source/packages/ui`
-
-### Tech Stack
-
-| Layer | Technologies |
+| Role | What you can do |
 | --- | --- |
-| Backend | Node.js, NestJS, Prisma ORM, PostgreSQL, Redis, Socket.IO, Zod |
-| Frontend | Next.js 15, React 19, Tailwind CSS v4, TanStack Query, Zustand, Orval |
-| Infrastructure | Docker, Docker Compose, GitHub Actions, GHCR, AWS EC2 |
+| Guest | Start a table session by QR, browse the menu, choose modifiers, order, and track progress. Request the bill or pay by SePay VietQR when the restaurant has enabled it. |
+| Owner / admin | Configure menus, prices, modifiers, and table QR codes. Manage staff roles, review orders and payments, and view sales analytics. |
+| Waiter | Monitor tables, orders, and service requests from the staff workspace. |
+| Kitchen | View and update incoming orders in the Kitchen Display System (KDS). |
 
-### Data Flow
+## Tech Stack
 
-Customers access a table-specific QR link in the customer app, browse menu data from the API, and submit orders and payments through tenant-scoped endpoints. The API persists transactional state in PostgreSQL, uses Redis for runtime support, and emits order events to dashboard clients for staff and kitchen updates. Tenant and staff users operate in the web-tenant application, while both frontend apps consume generated API clients from a shared OpenAPI contract.
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-171717?style=for-the-badge&amp;logo=nextdotjs&amp;logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React-20232A?style=for-the-badge&amp;logo=react&amp;logoColor=61DAFB">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind%20CSS-0B4F6C?style=for-the-badge&amp;logo=tailwindcss&amp;logoColor=38BDF8">
+  <br>
+  <img alt="NestJS" src="https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&amp;logo=nestjs&amp;logoColor=white">
+  <img alt="Prisma" src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&amp;logo=prisma&amp;logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&amp;logo=postgresql&amp;logoColor=white">
+  <img alt="Redis" src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&amp;logo=redis&amp;logoColor=white">
+  <br>
+  <img alt="Socket.IO" src="https://img.shields.io/badge/Socket.IO-252525?style=for-the-badge&amp;logo=socketdotio&amp;logoColor=white">
+  <img alt="SePay and VietQR" src="https://img.shields.io/badge/SePay%20%2F%20VietQR-047857?style=for-the-badge">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker%20Compose-2496ED?style=for-the-badge&amp;logo=docker&amp;logoColor=white">
+  <img alt="pnpm" src="https://img.shields.io/badge/pnpm-333333?style=for-the-badge&amp;logo=pnpm&amp;logoColor=F69220">
+</p>
 
-### Deployment
+## How an order moves through the system
 
-API runs on AWS EC2 via Docker ([health check](https://tkob.nphoang.me/health)),
-frontend applications are deployed on Vercel, and container images are
-distributed through GHCR.
-
-## Prerequisites
-
-| Tool | Minimum Version |
-| --- | --- |
-| Node.js | 18.0.0 |
-| pnpm | 8.0.0 |
-| Docker | 24.0 |
-| Docker Compose | 2.20 |
-
-## Quick Start
-
-```bash
-git clone https://github.com/tkob-team/TKOB_QROrderSystem.git
-cd TKOB_QROrderSystem
-pnpm install
-cp source/docker/.env.example source/docker/.env
-cp source/apps/api/.env.example source/apps/api/.env
-cp source/apps/web-tenant/.env.example source/apps/web-tenant/.env.local
-cp source/apps/web-customer/.env.example source/apps/web-customer/.env.local
-docker compose --env-file source/docker/.env -f source/docker/docker-compose.yaml up -d
-pnpm --filter @app/api db:migrate
-pnpm dev
+```mermaid
+flowchart LR
+    QR["Table QR"] --> C["Customer web app"]
+    C -->|"Open table session and place order"| A["NestJS API"]
+    T["Owner, waiter, and kitchen workspaces"] -->|"Manage tables and update orders"| A
+    A -->|"Persist restaurant, order, and payment data"| P[("PostgreSQL")]
+    A -->|"Session and cache data"| R[("Redis")]
+    A -->|"When online payment is enabled"| S["SePay VietQR"]
+    S -->|"Payment webhook"| A
+    A -->|"Socket.IO order updates"| C
+    A -->|"Socket.IO staff updates"| T
 ```
 
-For full setup details, see [docs/common/SETUP.md](docs/common/SETUP.md).
+The API scopes restaurant records by tenant and uses role checks for staff actions. See the [architecture overview](docs/common/ARCHITECTURE.md), [database model](docs/backend/database/er_diagram.md), and [WebSocket reference](docs/backend/websocket-client.md).
 
-## Environment Variables
+## Run locally
 
-Reference the example files for full definitions:
-- API: [source/apps/api/.env.example](source/apps/api/.env.example)
-- Web Tenant: [source/apps/web-tenant/.env.example](source/apps/web-tenant/.env.example)
-- Web Customer: [source/apps/web-customer/.env.example](source/apps/web-customer/.env.example)
+Use Node.js 20 or later, **pnpm 10.23.0** (pinned in [package.json](package.json)), and Docker with Compose for PostgreSQL and Redis.
 
-| App | Variable | Required | Description |
-| --- | --- | --- | --- |
-| API | API_PORT | Required | API server port. |
-| API | DATABASE_URL | Required | PostgreSQL connection string for Prisma. |
-| API | JWT_SECRET | Required | Signing secret for JWT access and refresh tokens. |
-| API | REDIS_HOST | Required (local mode) | Redis host when `REDIS_URL` is not used. |
-| API | REDIS_PORT | Required (local mode) | Redis port when `REDIS_URL` is not used. |
-| API | CORS_ORIGINS | Required | Allowed origins for frontend applications. |
-| API | STORAGE_DRIVER | Required | Storage backend selector (`local` or `s3`). |
-| API | SEPAY_SECRET_KEY | Optional | Secret key for SePay integration. |
-| API | GOOGLE_CLIENT_ID | Optional | Google OAuth client ID. |
-| API | GOOGLE_CLIENT_SECRET | Optional | Google OAuth client secret. |
-| Web Tenant | NEXT_PUBLIC_API_URL | Required | Base URL of API v1 endpoints. |
-| Web Tenant | NEXT_PUBLIC_CUSTOMER_APP_URL | Required | Customer app URL for cross-app navigation. |
-| Web Tenant | NEXT_PUBLIC_APP_NAME | Required | Display name for tenant app branding. |
-| Web Tenant | NEXT_PUBLIC_WS_URL | Optional | WebSocket endpoint override. |
-| Web Customer | NEXT_PUBLIC_API_URL | Required | Base URL of API v1 endpoints. |
-| Web Customer | NEXT_PUBLIC_APP_NAME | Required | Display name for customer app branding. |
-| Web Customer | NEXT_PUBLIC_WS_URL | Optional | Reserved WebSocket endpoint configuration. |
-
-## Project Structure
-
-```text
-.
-|-- .github/
-|   |-- workflows/
-|-- docs/
-|   |-- backend/
-|   |-- common/
-|   |-- frontend/
-|-- source/
-|   |-- apps/
-|   |-- docker/
-|   |-- packages/
-|-- terraform/
-|   |-- main.tf
-|   |-- outputs.tf
-|   |-- providers.tf
-|   |-- variables.tf
-|-- docker-compose.local.yml
-|-- docker-compose.prod.yml
-|-- LICENSE
-|-- package.json
-|-- pnpm-lock.yaml
-|-- pnpm-workspace.yaml
-|-- README.md
+```sh
+git clone https://github.com/tkob-team/tkob-qr-order-system.git
+cd tkob-qr-order-system
+pnpm install --frozen-lockfile
 ```
 
-## Capabilities by Role
+### Preview the interfaces with mock data
 
-The platform serves four distinct user roles, each with a dedicated interface and access scope.
+Run these in separate terminals from the repository root:
 
-| Feature | Description |
+```sh
+NEXT_PUBLIC_USE_MOCK_API=true pnpm dev:web-customer
+NEXT_PUBLIC_USE_MOCK_DATA=true pnpm dev:web-tenant
+```
+
+1. Open the [sample table QR route](http://localhost:3001/t/mock-token-123), then browse the menu.
+2. Open the [restaurant sign-in page](http://localhost:3002/auth/login) and choose a role under **Quick Login (Development)**.
+
+The mock preview uses bundled data and runs without PostgreSQL, Redis, or payment credentials.
+
+### Run the backend and frontends together
+
+1. Copy the environment templates and review each file:
+
+   ```sh
+   cp source/docker/.env.example source/docker/.env
+   cp source/apps/api/.env.example source/apps/api/.env
+   cp source/apps/web-customer/.env.example source/apps/web-customer/.env.local
+   cp source/apps/web-tenant/.env.example source/apps/web-tenant/.env.local
+   ```
+
+2. In the [API environment template](source/apps/api/.env.example), set `DATABASE_URL` to match the PostgreSQL settings in `source/docker/.env`, configure the Redis connection, and generate a local `JWT_SECRET` of at least 32 characters with `openssl rand -hex 32`. The API validates email settings at startup. Configure SMTP or SendGrid so registration and OTP can work. Google OAuth, SePay, and S3 storage require separate configuration when enabled.
+3. Set `NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1` and `NEXT_PUBLIC_WS_URL=http://localhost:3000` in both frontend files. Set both mock flags to `false`. Set `NEXT_PUBLIC_CUSTOMER_APP_URL=http://localhost:3001` in the restaurant app and check that the API's customer URL, tenant URL, and CORS origins match your local ports.
+4. Start the data services and apply the checked-in migrations:
+
+   ```sh
+   docker compose --env-file source/docker/.env -f source/docker/docker-compose.yaml up -d postgres redis
+   pnpm --filter @app/api prisma:generate
+   pnpm --filter @app/api prisma:migrate:deploy
+   ```
+
+5. Open three terminals at the repository root:
+
+   ```sh
+   pnpm --filter @app/api start:dev
+   pnpm dev:web-customer
+   pnpm dev:web-tenant
+   ```
+
+| Service | Local URL |
 | --- | --- |
-| Customer: QR Table Access | Start an order session by scanning a table QR code. |
-| Customer: Menu and Modifiers | Browse tenant menu and configure item modifiers before checkout. |
-| Customer: Cart and Checkout | Build a cart and place orders against an active table session. |
-| Customer: Payment Flow | Complete QR payment flow with backend payment orchestration. |
-| Owner/Admin: Tenant Configuration | Manage restaurant profile, tenant settings, and business configuration. |
-| Owner/Admin: Menu Management | Create and maintain categories, items, modifiers, and media assets. |
-| Owner/Admin: Table and QR Management | Manage table inventory and regenerate QR assets as needed. |
-| Owner/Admin: Staff and Role Management | Invite staff and assign OWNER, STAFF, and KITCHEN roles. |
-| Owner/Admin: Analytics Dashboard | Track revenue, orders, popular items, and operating metrics. |
-| Staff: Service Board | Monitor and handle operational order flow for front-of-house service. |
-| Staff: Order Coordination | View order states and coordinate table-side delivery workflows. |
-| Kitchen: KDS Board | Use kitchen display views optimized for preparation pipelines. |
-| Kitchen: Real-Time Queue Updates | Receive live order updates and status changes via WebSocket channels. |
+| Customer app | [localhost:3001](http://localhost:3001) |
+| Restaurant app | [localhost:3002](http://localhost:3002) |
+| API health | [Liveness](http://localhost:3000/health) · [Database and Redis readiness](http://localhost:3000/api/v1/health/ready) |
+| Swagger UI | [localhost:3000/api-docs](http://localhost:3000/api-docs) |
 
-## CI/CD
+For an end-to-end check, register an owner, create a menu and table, then open the generated QR link as a guest. Place an order using a configured payment method and follow it from the restaurant or kitchen workspace.
 
-The pipeline runs on pushes to `main` and pull requests targeting `main`; it executes API tests, builds Docker images for GHCR, and deploys to AWS EC2 on `main` pushes. Status and run logs are available in [`.github/workflows/`](.github/workflows/), with the active workflow defined in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+## Repository layout
 
-## Security
+| Path | Contents |
+| --- | --- |
+| [`source/apps/api`](source/apps/api/) | NestJS REST API, Socket.IO gateways, Prisma schema and migrations |
+| [`source/apps/web-customer`](source/apps/web-customer/) | Guest-facing mobile web app |
+| [`source/apps/web-tenant`](source/apps/web-tenant/) | Owner, waiter, and kitchen workspaces |
+| [`source/packages/ui`](source/packages/ui/) | Shared UI components |
+| [`source/docker`](source/docker/) | Local PostgreSQL and Redis configuration |
+| [`docs`](docs/) | Setup, architecture, API, and contribution guides |
 
-- JWT-based authentication is used for protected API access.
-- RBAC is enforced with `OWNER`, `STAFF`, and `KITCHEN` role scopes.
-- Multi-tenant isolation is implemented at application level via tenant-scoped data access.
-- Payment callbacks are protected with webhook secret validation (`SEPAY_WEBHOOK_SECRET`).
-- CORS origin allowlisting is controlled through `CORS_ORIGINS`.
-- API and frontend separation reduces privilege overlap between customer and operator surfaces.
-- Sensitive configuration is managed via environment variables; no secrets are committed to the repository.
+## Development
 
-## Documentation
+```sh
+pnpm --filter @app/api test
+pnpm type-check:web-customer
+pnpm type-check:web-tenant
+```
 
-| Doc Title | Path | Description |
-| --- | --- | --- |
-| Setup Guide | [docs/common/SETUP.md](docs/common/SETUP.md) | Detailed local development setup instructions. |
-| System Architecture | [docs/common/ARCHITECTURE.md](docs/common/ARCHITECTURE.md) | End-to-end architecture and implementation status. |
-| OpenAPI Guide | [docs/common/OPENAPI.md](docs/common/OPENAPI.md) | Human-readable API overview and conventions. |
-| User Guide | [docs/common/USER_GUIDE.md](docs/common/USER_GUIDE.md) | End-user and role-specific operational guide. |
-| Contributing Guide | [docs/common/CONTRIBUTING.md](docs/common/CONTRIBUTING.md) | Branching, PR, and team contribution workflow. |
-| Backend Overview | [docs/backend/README.md](docs/backend/README.md) | Backend module-level overview. |
-| Database Schema | [docs/backend/database/description.md](docs/backend/database/description.md) | Detailed schema and domain model descriptions. |
-| Database ER Diagram | [docs/backend/database/er_diagram.md](docs/backend/database/er_diagram.md) | Mermaid ER diagram of core entities and relations. |
-| WebSocket Client | [docs/backend/websocket-client.md](docs/backend/websocket-client.md) | Client integration notes for Socket.IO/WebSocket flows. |
-| Frontend Architecture | [docs/frontend/ARCHITECTURE.md](docs/frontend/ARCHITECTURE.md) | Structural patterns for frontend applications. |
-| RBAC Guide | [docs/frontend/RBAC_GUIDE.md](docs/frontend/RBAC_GUIDE.md) | Role mapping and authorization patterns in frontend. |
-| Orval Integration Guide | [docs/frontend/ORVAL.md](docs/frontend/ORVAL.md) | OpenAPI client generation and usage workflow. |
-| Onboarding Checklist | [docs/frontend/guide/ONBOARDING_CHECKLIST.md](docs/frontend/guide/ONBOARDING_CHECKLIST.md) | Checklist for onboarding new engineers. |
-
-## Contributing
-
-Contributions are welcome from maintainers and external collaborators through standard pull request workflows. Review contribution standards, branch conventions, and definition of done in [docs/common/CONTRIBUTING.md](docs/common/CONTRIBUTING.md) before opening a PR.
-
-## License
-
-MIT © 2025 TonKnight.
+[Detailed setup](docs/common/SETUP.md) · [API reference](docs/common/OPENAPI.md) · [Contributing](docs/common/CONTRIBUTING.md) · [Deployment](docs/backend/deployment.md) · [MIT License](LICENSE)
